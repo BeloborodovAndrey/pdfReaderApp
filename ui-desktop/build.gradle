@@ -1,0 +1,19 @@
+plugins {
+    id 'org.jetbrains.kotlin.jvm'
+    id 'org.jetbrains.compose'
+    id 'application'
+}
+
+application {
+    mainClass = "com.pdfReaderApp.desktop.MainKt"
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+dependencies {
+    implementation project(":core")
+    implementation project(":shared-ui")
+    implementation(compose.desktop.currentOs)
+}

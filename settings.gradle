@@ -1,0 +1,15 @@
+pluginManagement {
+    repositories {
+        google()
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "pdfReaderApp"
+
+include("core")
+include("shared-ui")
+include("ui-desktop")
+include("ui-android")
+include("ui-ios")

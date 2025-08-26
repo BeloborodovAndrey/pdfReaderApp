@@ -16,4 +16,6 @@ public interface PdfService {
     PdfPage getPage(PdfDocument document, int pageNumber);
 
     void close(PdfDocument document);
+
+    int getSymbolsCount(PdfDocument document, int pageNumber);
 }

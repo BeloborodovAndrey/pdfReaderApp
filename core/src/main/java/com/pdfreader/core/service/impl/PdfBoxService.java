@@ -6,6 +6,7 @@ import com.pdfreader.core.service.abstraction.PdfService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Service;
 
 import javax.imageio.ImageIO;
@@ -37,24 +38,16 @@ public class PdfBoxService implements PdfService {
 
     @Override
     public BufferedImage renderPage(String path, int pageIndex) {
-        File file = new File(path);
-        if (!file.exists()) {
-            log.error("PDF file does not exist: {}", path);
-            throw new IllegalArgumentException("File does not exist: " + path);
-        }
-        try (PDDocument document = PDDocument.load(file)) {
-            log.info("Opened PDF: {} (pages: {})", path, document.getNumberOfPages());
-            if (pageIndex < 0 || pageIndex >= document.getNumberOfPages()) {
-                log.warn("Requested page {} out of bounds, defaulting to 0", pageIndex);
-                pageIndex = 0;
+        try {
+            log.info("Rendering page {} of PDF: {}", pageIndex, path);
+            try (PDDocument document = PDDocument.load(new File(path))) {
+                org.apache.pdfbox.rendering.PDFRenderer renderer =
+                        new org.apache.pdfbox.rendering.PDFRenderer(document);
+                return renderer.renderImageWithDPI(pageIndex, 150f);
             }
-            PDFRenderer renderer = new PDFRenderer(document);
-            BufferedImage img = renderer.renderImage(pageIndex);
-            log.info("Rendered page {} of PDF {}", pageIndex, path);
-            return img;
-        } catch (IOException e) {
-            log.error("Failed to render PDF: {}", path, e);
-            throw new RuntimeException("Failed to render PDF: " + path, e);
+        } catch (Exception e) {
+            log.error("Failed to render page {} of PDF {}: {}", pageIndex, path, e.getMessage(), e);
+            throw new RuntimeException(e);
         }
     }
 
@@ -86,6 +79,25 @@ public class PdfBoxService implements PdfService {
             pdDocument.close();
         } catch (IOException e) {
             log.warn("Error while closing PDF file: {}", document.getPath(), e);
+        }
+    }
+
+    @Override
+    public int getSymbolsCount(PdfDocument document, int pageNumber) {
+        try {
+            log.info("Counting symbols on page {} of PDF: {}", pageNumber, document.getPath());
+            try (PDDocument pdDoc = PDDocument.load(new File(document.getPath()))) {
+                PDFTextStripper stripper = new PDFTextStripper();
+                stripper.setStartPage(pageNumber + 1);
+                stripper.setEndPage(pageNumber + 1);
+                String text = stripper.getText(pdDoc);
+                int count = text.length();
+                log.info("Symbols on page {}: {}", pageNumber, count);
+                return count;
+            }
+        } catch (Exception e) {
+            log.error("Failed to count symbols on page {} of PDF {}: {}", pageNumber, document.getPath(), e.getMessage(), e);
+            return 0;
         }
     }
 

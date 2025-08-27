@@ -15,7 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.pdfreader.core.service.impl.PdfBoxService
+import com.pdfreader.core.service.impl.pdf.PdfBoxService
 import java.awt.FileDialog
 import java.awt.Frame
 import java.awt.image.BufferedImage

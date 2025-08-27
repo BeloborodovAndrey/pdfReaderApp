@@ -1,4 +1,4 @@
-package com.pdfreader.core.model;
+package com.pdfreader.core.model.pdf;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

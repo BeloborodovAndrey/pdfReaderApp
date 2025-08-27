@@ -1,4 +1,4 @@
-package com.pdfreader.core.model;
+package com.pdfreader.core.model.txt;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -7,8 +7,10 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PdfDocument {
+public class TxtPage {
 
-    private String path;
+    private Integer pageNumber;
+
+    private String content;
 
 }

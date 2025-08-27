@@ -21,7 +21,7 @@ fun contentView(pdfImage: ImageBitmap?, errorMessage: String?) {
 		when {
 			errorMessage != null -> Text(errorMessage, fontSize = 16.sp)
 			pdfImage != null -> Image(bitmap = pdfImage, contentDescription = "PDF Page")
-			else -> Text("Open a PDF to view its content", fontSize = 16.sp)
+			else -> Text("Open a File to view its content", fontSize = 16.sp)
 		}
 	}
 }

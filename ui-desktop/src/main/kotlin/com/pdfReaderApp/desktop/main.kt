@@ -15,80 +15,83 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
-import com.pdfreader.core.model.PdfDocument
-import com.pdfreader.core.service.abstraction.PdfService
-import com.pdfreader.core.service.impl.PdfBoxService
+import com.pdfreader.core.model.DocumentModel
+import com.pdfreader.core.service.abstraction.DocumentService
+import com.pdfreader.core.service.impl.DefaultDocumentServiceFactory
+import com.pdfreader.core.service.impl.pdf.PdfBoxService
+import com.pdfreader.core.service.impl.txt.TxtBoxService
 import java.io.File
 
 fun main() = application {
-	Window(onCloseRequest = { exitApplication() }, title = "PDF Reader App") {
+	Window(onCloseRequest = { exitApplication() }, title = "Document Reader App") {
 		MaterialTheme {
-			val pdfService: PdfService = PdfBoxService()
+			val factory = DefaultDocumentServiceFactory(
+				PdfBoxService() as DocumentService<DocumentModel>,
+				TxtBoxService() as DocumentService<DocumentModel>
+			)
 
-			var pdfImage by remember { mutableStateOf<ImageBitmap?>(null) }
+			var documentService by remember { mutableStateOf<DocumentService<DocumentModel>?>(null) }
+			var currentDocument by remember { mutableStateOf<DocumentModel?>(null) }
 			var currentFile by remember { mutableStateOf<File?>(null) }
-			var currentDocument by remember { mutableStateOf<PdfDocument?>(null) }
 			var currentPage by remember { mutableStateOf(0) }
 			var totalPages by remember { mutableStateOf(1) }
 			var symbolsCount by remember { mutableStateOf(0) }
 			var errorMessage by remember { mutableStateOf<String?>(null) }
+			var pdfImage by remember { mutableStateOf<ImageBitmap?>(null) }
 
 			Column(modifier = Modifier.fillMaxSize()) {
 				// Верхний тулбар
 				toolbar(
 					onOpenFile = { file, _ ->
 						try {
-							val document = pdfService.open(file.absolutePath)
-							currentFile = file
+							val service = factory.getService(file)
+							documentService = service
+
+							val document = service.open(file.absolutePath)
 							currentDocument = document
+							currentFile = file
+
 							currentPage = 0
-							totalPages = pdfService.getPageCount(document)
-							pdfImage = pdfService.renderPage(file.absolutePath, currentPage).toComposeImageBitmap()
-							symbolsCount = pdfService.getSymbolsCount(document, currentPage)
+							totalPages = service.getPageCount(document)
+							pdfImage = service.renderPage(file.absolutePath, currentPage).toComposeImageBitmap()
+							symbolsCount = service.getSymbolsCount(document, currentPage)
 							errorMessage = null
 						} catch (e: Exception) {
-							errorMessage = "Failed to open PDF: ${e.message}"
+							errorMessage = "Failed to open file: ${e.message}"
 						}
 					}
 				)
 
-				// Контент занимает оставшееся пространство
+				// Контент
 				Box(
-					modifier = Modifier
-						.weight(1f)
-						.fillMaxWidth(),
+					modifier = Modifier.weight(1f).fillMaxWidth(),
 					contentAlignment = Alignment.Center
 				) {
 					contentView(pdfImage, errorMessage)
 				}
 
 				// Нижний статус-бар с кнопками листания
-				if (currentDocument != null) {
+				if (currentDocument != null && documentService != null) {
+					val service = documentService!!
 					statusBar(
 						currentPage = currentPage + 1,
 						totalPages = totalPages,
 						symbolsCount = symbolsCount,
 						onPreviousPage = {
-							currentDocument?.let { doc ->
-								if (currentPage > 0 && currentFile != null) {
-									currentPage--
-									pdfImage = pdfService.renderPage(currentFile!!.absolutePath, currentPage)
-										.toComposeImageBitmap()
-									symbolsCount = pdfService.getSymbolsCount(doc, currentPage)
-								}
+							if (currentPage > 0 && currentFile != null) {
+								currentPage--
+								pdfImage = service.renderPage(currentFile!!.absolutePath, currentPage).toComposeImageBitmap()
+								symbolsCount = service.getSymbolsCount(currentDocument!!, currentPage)
 							}
 						},
 						onNextPage = {
-							currentDocument?.let { doc ->
-								if (currentPage < totalPages - 1 && currentFile != null) {
-									currentPage++
-									pdfImage = pdfService.renderPage(currentFile!!.absolutePath, currentPage)
-										.toComposeImageBitmap()
-									symbolsCount = pdfService.getSymbolsCount(doc, currentPage)
-								}
+							if (currentPage < totalPages - 1 && currentFile != null) {
+								currentPage++
+								pdfImage = service.renderPage(currentFile!!.absolutePath, currentPage).toComposeImageBitmap()
+								symbolsCount = service.getSymbolsCount(currentDocument!!, currentPage)
 							}
 						},
-						fileType = "PDF"
+						fileType = service.format
 					)
 				}
 			}

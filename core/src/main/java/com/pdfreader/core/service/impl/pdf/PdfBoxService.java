@@ -1,8 +1,8 @@
-package com.pdfreader.core.service.impl;
+package com.pdfreader.core.service.impl.pdf;
 
-import com.pdfreader.core.model.PdfDocument;
-import com.pdfreader.core.model.PdfPage;
-import com.pdfreader.core.service.abstraction.PdfService;
+import com.pdfreader.core.model.pdf.PdfDocument;
+import com.pdfreader.core.model.pdf.PdfPage;
+import com.pdfreader.core.service.abstraction.pdf.PdfService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;

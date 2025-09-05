@@ -101,4 +101,20 @@ public class PdfBoxService implements PdfService {
         }
     }
 
+    @Override
+    public String getFormat() {
+        return "PDF";
+    }
+
+    @Override
+    public BufferedImage renderPageScaled(String path, int pageIndex, float scale) {
+        try (PDDocument document = PDDocument.load(new File(path))) {
+            PDFRenderer renderer = new PDFRenderer(document);
+            float baseDpi = 150f; // базовое качество рендера
+            return renderer.renderImageWithDPI(pageIndex, baseDpi * scale);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to render scaled page", e);
+        }
+    }
+
 }

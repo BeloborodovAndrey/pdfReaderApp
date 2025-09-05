@@ -17,4 +17,5 @@ dependencies {
     implementation project(":shared-ui")
     implementation(compose.desktop.currentOs)
     implementation("org.jetbrains.compose.desktop:desktop:1.5.0")
+    implementation("org.apache.pdfbox:pdfbox:2.0.30")
 }

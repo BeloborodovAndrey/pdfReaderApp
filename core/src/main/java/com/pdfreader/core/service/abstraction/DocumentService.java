@@ -15,4 +15,6 @@ public interface DocumentService<D> {
     int getSymbolsCount(D document, int pageNumber);
 
     String getFormat();
+
+    BufferedImage renderPageScaled(String path, int pageIndex, float scale);
 }

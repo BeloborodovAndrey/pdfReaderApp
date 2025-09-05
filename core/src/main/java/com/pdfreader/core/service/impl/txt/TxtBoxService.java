@@ -93,4 +93,17 @@ public class TxtBoxService implements TxtService {
     public String getFormat() {
         return "TXT";
     }
+
+    @Override
+    public BufferedImage renderPageScaled(String path, int pageIndex, float scale) {
+        BufferedImage original = renderPage(path, pageIndex);
+        int newWidth = (int) (original.getWidth() * scale);
+        int newHeight = (int) (original.getHeight() * scale);
+        BufferedImage scaled = new BufferedImage(newWidth, newHeight, original.getType());
+        Graphics2D g = scaled.createGraphics();
+        g.drawImage(original, 0, 0, newWidth, newHeight, null);
+        g.dispose();
+        return scaled;
+    }
+
 }

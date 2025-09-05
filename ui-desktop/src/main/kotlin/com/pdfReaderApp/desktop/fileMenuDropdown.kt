@@ -1,5 +1,3 @@
-package com.pdfReaderApp.desktop
-
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
@@ -21,15 +19,21 @@ import java.awt.Frame
 import java.awt.image.BufferedImage
 import java.io.File
 
+/**
+ * Composable for the "File" menu dropdown.
+ * Allows opening a PDF file and returns both the File and its first page as ImageBitmap.
+ */
 @Composable
 fun fileMenuDropdown(onOpenFile: (File, ImageBitmap) -> Unit) {
 	var fileMenuExpanded by remember { mutableStateOf(false) }
-	val pdfService = PdfBoxService()
+	val pdfService = PdfBoxService() // PDF rendering service
 
 	Box {
+		// Interaction source for hover effect on the button
 		val interactionSource = remember { MutableInteractionSource() }
 		val isHovered by interactionSource.collectIsHoveredAsState()
 
+		// --- File Button ---
 		TextButton(
 			onClick = { fileMenuExpanded = true },
 			interactionSource = interactionSource,
@@ -39,40 +43,51 @@ fun fileMenuDropdown(onOpenFile: (File, ImageBitmap) -> Unit) {
 			modifier = Modifier.height(32.dp)
 		) {
 			Text(
-				"File",
+				text = "File",
 				fontSize = 14.sp,
 				fontWeight = FontWeight.Bold
 			)
 		}
 
+		// --- Dropdown Menu ---
 		DropdownMenu(
 			expanded = fileMenuExpanded,
 			onDismissRequest = { fileMenuExpanded = false },
 			offset = DpOffset(0.dp, 0.dp),
 			modifier = Modifier.width(100.dp)
 		) {
-			DropdownMenuItem(onClick = {
+			openFileMenuItem(pdfService) { file, imageBitmap ->
+				onOpenFile(file, imageBitmap)
 				fileMenuExpanded = false
-				val fd = FileDialog(null as Frame?, "Open PDF", FileDialog.LOAD)
-				fd.isVisible = true
-				val file = fd.file?.let { File(fd.directory, it) }
-				if (file != null) {
-					try {
-						val buffered: BufferedImage =
-							pdfService.renderPage(file.absolutePath, 0)
-						val imageBitmap = buffered.toComposeImageBitmap()
-						onOpenFile(file, imageBitmap)
-					} catch (e: Exception) {
-						println("Failed to open PDF: ${e.message}")
-					}
-				}
-			}) {
-				Text(
-					"Open",
-					fontSize = 12.sp,
-					fontWeight = FontWeight.Bold
-				)
 			}
 		}
+	}
+}
+
+/**
+ * Composable for the "Open" menu item.
+ * Opens a file dialog and renders the first page of the selected PDF.
+ */
+@Composable
+private fun openFileMenuItem(pdfService: PdfBoxService, onFileSelected: (File, ImageBitmap) -> Unit) {
+	DropdownMenuItem(onClick = {
+		try {
+			val fd = FileDialog(null as Frame?, "Open PDF", FileDialog.LOAD)
+			fd.isVisible = true
+			val file = fd.file?.let { File(fd.directory, it) }
+			if (file != null) {
+				val buffered: BufferedImage = pdfService.renderPage(file.absolutePath, 0)
+				val imageBitmap = buffered.toComposeImageBitmap()
+				onFileSelected(file, imageBitmap)
+			}
+		} catch (e: Exception) {
+			println("Failed to open PDF: ${e.message}")
+		}
+	}) {
+		Text(
+			text = "Open",
+			fontSize = 12.sp,
+			fontWeight = FontWeight.Bold
+		)
 	}
 }
